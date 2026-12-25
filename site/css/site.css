@@ -139,6 +139,10 @@ h3 {
   gap: 2.5rem;
 }
 
+.game + .game {
+  margin-top: 4rem;
+}
+
 /* Matches the corner shape of an iOS app icon */
 .game-icon {
   display: block;

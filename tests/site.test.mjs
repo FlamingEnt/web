@@ -115,6 +115,12 @@ test('the home page is under 1 MB', () => {
   assert.ok(bytes < 1_000_000, `${bytes} bytes`);
 });
 
+test('BitBaseball is shown as still being made', () => {
+  const html = read('index.html');
+  assert.ok(attributes(html, 'src').includes('/images/bitbaseball/icon.png'));
+  assert.match(html, /<h3>BitBaseball<\/h3>[\s\S]*?In development for iPhone and iPad/);
+});
+
 test('BitGolf has an icon and three screenshots', () => {
   const images = attributes(read('index.html'), 'src').filter((src) => src.startsWith('/images/bitgolf/'));
   assert.equal(images.length, 4);

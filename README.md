@@ -35,7 +35,7 @@ Every page has its own copy of the header and footer. Change them on all four pa
 ## Add a game
 
 1. Put its icon and screenshots in `site/images/<game>/`. To shrink pixel art without losing quality, use `cwebp -lossless -z 9 in.png -o out.webp`.
-2. In `site/index.html`, copy BitGolf's `<article class="game">` and edit it. A `.game + .game` style will be needed to space the two apart.
+2. In `site/index.html`, copy BitGolf's `<article class="game">` and edit it.
 3. In `site/support/index.html`, add a section with the game's common questions.
 4. In `site/privacy/index.html`, add a section saying what the game does with people's information. Check it against the game's code, and check that "All our games" is still true.
 5. Change the policy's effective date.
