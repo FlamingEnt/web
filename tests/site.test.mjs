@@ -18,7 +18,7 @@ function fileFor(path) {
 }
 
 test('the pages Apple and players need exist', () => {
-  for (const path of ['/', '/support', '/privacy']) {
+  for (const path of ['/', '/support', '/privacy', '/games/bitgolf', '/games/bitbaseball']) {
     assert.ok(fileFor(path)?.endsWith('index.html'), `${path} is missing`);
   }
 });
@@ -115,13 +115,35 @@ test('the home page is under 1 MB', () => {
   assert.ok(bytes < 1_000_000, `${bytes} bytes`);
 });
 
-test('BitBaseball is shown as still being made', () => {
+const games = { bitgolf: 'BitGolf', bitbaseball: 'BitBaseball' };
+
+test('the home page shows an icon and name for each game, linked to its page', () => {
   const html = read('index.html');
-  assert.ok(attributes(html, 'src').includes('/images/bitbaseball/icon.png'));
-  assert.match(html, /<h3>BitBaseball<\/h3>[\s\S]*?In development for iPhone and iPad/);
+  const section = html.match(/<section class="section" id="games">[\s\S]*?<\/section>/)[0];
+  assert.deepEqual(attributes(section, 'src'), Object.keys(games).map((game) => `/images/${game}/icon.png`));
+  assert.deepEqual([...section.matchAll(/<span>([^<]+)<\/span>/g)].map((match) => match[1]), Object.values(games));
+  assert.deepEqual(attributes(section, 'href'), Object.keys(games).map((game) => `/games/${game}`));
 });
 
-test('BitGolf has an icon and three screenshots', () => {
-  const images = attributes(read('index.html'), 'src').filter((src) => src.startsWith('/images/bitgolf/'));
-  assert.equal(images.length, 4);
-});
+for (const [game, name] of Object.entries(games)) {
+  test(`${name}: is in the Games menu`, () => {
+    const menu = read('index.html').match(/<nav [\s\S]*?<\/nav>/)[0];
+    assert.ok(menu.includes(`<a href="/games/${game}">${name}</a>`));
+  });
+
+  test(`${name}: its page has iPhone and iPad screenshots`, () => {
+    const images = attributes(read(`games/${game}/index.html`), 'src');
+    for (const device of ['iphone', 'ipad']) {
+      assert.equal(images.filter((src) => src.startsWith(`/images/${game}/${device}-`)).length, 3, device);
+    }
+  });
+
+  test(`${name}: its page ends with an App Store button`, () => {
+    const main = read(`games/${game}/index.html`).match(/<main[\s\S]*?<\/main>/)[0];
+    const button = main.match(/<p class="store">\s*<(a|span) class="store-button"([^>]*)>[\s\S]*?<\/\1>\s*<\/p>\s*<\/main>$/);
+    assert.ok(button, 'no button at the end');
+    // Until the game is released, the button says so and links nowhere
+    if (button[1] === 'a') assert.match(button[2], /href="https:\/\/apps\.apple\.com\/[^"]*id\d+"/);
+    else assert.match(text(button[0]), /Coming soon/);
+  });
+}

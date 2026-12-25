@@ -24,25 +24,30 @@ node --test tests/*.test.mjs
 |---|---|
 | `site/` | Everything that gets published |
 | `site/index.html` | Home page |
+| `site/games/` | A page for each game |
 | `site/support/`, `site/privacy/` | Support page and privacy policy |
 | `site/404.html` | Page shown for unknown addresses |
 | `site/css/site.css` | All styles. Colors and sizes are at the top |
 | `site/staticwebapp.config.json` | 404 page and security headers |
 | `tests/` | Checks for links, page structure and privacy |
 
-Every page has its own copy of the header and footer. Change them on all four pages, or the tests fail.
+Every page has its own copy of the header and footer. Change them on every page, or the tests fail.
 
 ## Add a game
 
 1. Put its icon and screenshots in `site/images/<game>/`. To shrink pixel art without losing quality, use `cwebp -lossless -z 9 in.png -o out.webp`.
-2. In `site/index.html`, copy BitGolf's `<article class="game">` and edit it.
+2. Copy `site/games/bitgolf/` and edit it. Then add the game's icon to `site/index.html`, its link to the Games menu on every page, and its name to `games` in the tests.
 3. In `site/support/index.html`, add a section with the game's common questions.
 4. In `site/privacy/index.html`, add a section saying what the game does with people's information. Check it against the game's code, and check that "All our games" is still true.
 5. Change the policy's effective date.
 
-## When BitGolf is on the App Store
+## When a game is on the App Store
 
-In `site/index.html`, replace "Coming soon to iPhone and iPad" with a link to its App Store page.
+On its page in `site/games/`, change the button's `<span>` to a link:
+
+```html
+<a class="store-button" href="https://apps.apple.com/app/id0000000000">View on the App Store</a>
+```
 
 ## Publish
 

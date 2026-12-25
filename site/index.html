@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Flaming Entertainment</title>
-  <meta name="description" content="Flaming Entertainment is a small independent game studio, and the maker of BitGolf for iPhone and iPad.">
+  <meta name="description" content="Flaming Entertainment is a small independent game studio, and the maker of BitGolf and BitBaseball for iPhone and iPad.">
   <link rel="canonical" href="https://flamingent.com/">
   <link rel="icon" href="/images/favicon.png">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -14,7 +14,13 @@
   <header class="site-header">
     <a class="site-logo" href="/"><img src="/images/logo.svg" width="3000" height="706" alt="Flaming Entertainment"></a>
     <nav class="site-menu" aria-label="Main">
-      <a href="/#games">Our games</a>
+      <details class="games-menu">
+        <summary>Games</summary>
+        <div class="games-list">
+          <a href="/games/bitgolf">BitGolf</a>
+          <a href="/games/bitbaseball">BitBaseball</a>
+        </div>
+      </details>
       <a href="/#connect">Connect</a>
       <a href="/#about">Who we are</a>
       <a href="/support">Support</a>
@@ -26,29 +32,10 @@
 
     <section class="section" id="games">
       <h2 class="section-title">Our games</h2>
-      <article class="game">
-        <img class="game-icon" src="/images/bitgolf/icon.png" width="1024" height="1024" alt="">
-        <div class="game-about">
-          <h3>BitGolf</h3>
-          <p class="game-tagline">Pixel golf with a roll of dice</p>
-          <p>Coming soon to iPhone and iPad</p>
-          <p>Roll the die to see how far you'll hit, then pick a direction. Steer clear of the ponds, trees and sand, and get the ball in the cup in as few strokes as you can. Play nine quick holes against two cheeky rivals, take on a new course every day, or pass one device around with up to three friends.</p>
-        </div>
-        <div class="game-screens" role="region" aria-label="BitGolf screenshots" tabindex="0">
-          <img src="/images/bitgolf/round.webp" width="1206" height="2622" loading="lazy" alt="A summer hole with a pond, trees and sand. Numbered squares show where the next shot can land.">
-          <img src="/images/bitgolf/night.webp" width="1206" height="2622" loading="lazy" alt="A hole at night, lit by lamps, with a wizard, a reindeer and a panda watching.">
-          <img src="/images/bitgolf/winter.webp" width="1206" height="2622" loading="lazy" alt="A frosty winter hole with a river across the fairway.">
-        </div>
-      </article>
-      <article class="game">
-        <img class="game-icon" src="/images/bitbaseball/icon.png" width="1024" height="1024" loading="lazy" alt="">
-        <div class="game-about">
-          <h3>BitBaseball</h3>
-          <p class="game-tagline">Pixel baseball with a roll of dice</p>
-          <p>In development for iPhone and iPad</p>
-          <p>Roll the die to see how hard you'll hit, then pick where the ball goes. The fielders are in plain sight, so you always know what a choice will do before you make it. Take on two rival teams over six innings, play a new game every day, or pass one device around with up to three friends.</p>
-        </div>
-      </article>
+      <div class="game-icons">
+        <a href="/games/bitgolf"><img class="game-icon" src="/images/bitgolf/icon.png" width="1024" height="1024" alt=""><span>BitGolf</span></a>
+        <a href="/games/bitbaseball"><img class="game-icon" src="/images/bitbaseball/icon.png" width="1024" height="1024" alt=""><span>BitBaseball</span></a>
+      </div>
     </section>
 
     <section class="section" id="connect">
