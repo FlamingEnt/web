@@ -101,8 +101,7 @@ test('the privacy policy covers what Apple asks for', () => {
 
 test('Azure shows our 404 page and blocks scripts and outside content', () => {
   const config = JSON.parse(read('staticwebapp.config.json'));
-  // Paused while testing whether this setting causes 404s on every live page.
-  // assert.equal(config.responseOverrides['404'].rewrite, '/404.html');
+  assert.equal(config.responseOverrides['404'].rewrite, '/404.html');
   assert.ok(existsSync(join(site, '404.html')));
   const policy = config.globalHeaders['Content-Security-Policy'];
   assert.match(policy, /default-src 'none'/);
