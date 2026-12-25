@@ -86,7 +86,7 @@ test('support shows the address and links to it', () => {
   const html = read('support/index.html');
   assert.ok(attributes(html, 'href').includes('mailto:support@flamingent.com'));
   assert.ok(text(html).includes('support@flamingent.com'));
-  for (const id of ['purchases', 'bitgolf']) assert.ok(attributes(html, 'id').includes(id), `no ${id} section`);
+  for (const id of ['purchases', 'bitgolf', 'bitbaseball']) assert.ok(attributes(html, 'id').includes(id), `no ${id} section`);
 });
 
 test('the privacy policy covers what Apple asks for', () => {
@@ -94,7 +94,7 @@ test('the privacy policy covers what Apple asks for', () => {
   assert.match(text(html), /Effective \w+ \d{1,2}, \d{4}/);
   assert.ok(attributes(html, 'href').includes('mailto:support@flamingent.com'));
   const ids = attributes(html, 'id');
-  for (const id of ['games', 'purchases', 'children', 'deleting', 'bitgolf', 'device', 'icloud', 'email', 'website', 'changes', 'contact']) {
+  for (const id of ['games', 'purchases', 'children', 'deleting', 'bitgolf', 'device', 'icloud', 'bitbaseball', 'bitbaseball-device', 'bitbaseball-icloud', 'email', 'website', 'changes', 'contact']) {
     assert.ok(ids.includes(id), `no ${id} section`);
   }
 });
@@ -147,3 +147,10 @@ for (const [game, name] of Object.entries(games)) {
     else assert.match(text(button[0]), /Coming soon/);
   });
 }
+
+test('no page uses an id twice', () => {
+  for (const page of pages) {
+    const ids = attributes(read(page), 'id');
+    assert.equal(new Set(ids).size, ids.length, page);
+  }
+});
