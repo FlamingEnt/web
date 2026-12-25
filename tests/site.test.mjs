@@ -1,0 +1,121 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const site = fileURLToPath(new URL('../site/', import.meta.url));
+const pages = readdirSync(site, { recursive: true }).filter((file) => file.endsWith('.html'));
+const read = (file) => readFileSync(join(site, file), 'utf8');
+const attributes = (html, name) =>
+  [...html.matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map((match) => match[1]);
+const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+// The file that Azure serves for a path such as /support
+function fileFor(path) {
+  const direct = join(site, path);
+  return [join(direct, 'index.html'), direct].find((file) => existsSync(file));
+}
+
+test('the pages Apple and players need exist', () => {
+  for (const path of ['/', '/support', '/privacy']) {
+    assert.ok(fileFor(path)?.endsWith('index.html'), `${path} is missing`);
+  }
+});
+
+for (const page of pages) {
+  const html = read(page);
+
+  test(`${page}: has a language, title, description and one h1`, () => {
+    assert.match(html, /<html lang="en">/);
+    assert.match(html, /<title>[^<]+<\/title>/);
+    assert.match(html, /<meta name="description" content="[^"]+">/);
+    assert.equal(html.match(/<h1[ >]/g)?.length, 1);
+  });
+
+  test(`${page}: internal links and files exist`, () => {
+    for (const url of [...attributes(html, 'href'), ...attributes(html, 'src')]) {
+      if (/^(https:|mailto:)/.test(url)) continue;
+      assert.match(url, /^\/|^#/, `${url} should start with /`);
+      const [path, id] = url.split('#');
+      const target = path ? fileFor(path) : join(site, page);
+      assert.ok(target, `${url} doesn't exist`);
+      if (id) assert.ok(attributes(readFileSync(target, 'utf8'), 'id').includes(id), `${url} has no target`);
+    }
+  });
+
+  test(`${page}: runs no scripts and loads nothing from other sites`, () => {
+    assert.doesNotMatch(html, /<script|<iframe|<style|\sstyle="|\son\w+="/i);
+    const loaded = [...attributes(html, 'src'), ...attributes(html, 'srcset')];
+    for (const [tag] of html.matchAll(/<link [^>]+>/g)) {
+      if (!tag.includes('rel="canonical"')) loaded.push(...attributes(tag, 'href'));
+    }
+    for (const url of loaded) assert.match(url, /^\/(?!\/)/, `${url} isn't on this site`);
+  });
+
+  test(`${page}: images have a size and alternative text`, () => {
+    for (const [tag] of html.matchAll(/<img [^>]+>/g)) {
+      for (const name of ['width', 'height', 'alt']) assert.match(tag, new RegExp(`\\s${name}="`), tag);
+    }
+  });
+
+  test(`${page}: shares the home page's header and footer`, () => {
+    for (const part of ['header', 'footer']) {
+      const find = (source) => source.match(new RegExp(`<${part} class="site-${part}">[\\s\\S]*?</${part}>`))?.[0];
+      assert.ok(find(html), `no ${part}`);
+      assert.equal(find(html), find(read('index.html')));
+    }
+  });
+}
+
+test('styles load nothing from other sites', () => {
+  const css = read('css/site.css');
+  assert.doesNotMatch(css, /@import/);
+  for (const [, url] of css.matchAll(/url\(["']?([^"')]+)/g)) {
+    assert.match(url, /^\/(?!\/)/);
+    assert.ok(existsSync(join(site, url)), `${url} doesn't exist`);
+  }
+});
+
+test('home sections are in the agreed order', () => {
+  const ids = attributes(read('index.html'), 'id');
+  assert.deepEqual(ids.filter((id) => ['games', 'connect', 'about'].includes(id)), ['games', 'connect', 'about']);
+});
+
+test('support shows the address and links to it', () => {
+  const html = read('support/index.html');
+  assert.ok(attributes(html, 'href').includes('mailto:support@flamingent.com'));
+  assert.ok(text(html).includes('support@flamingent.com'));
+  for (const id of ['purchases', 'bitgolf']) assert.ok(attributes(html, 'id').includes(id), `no ${id} section`);
+});
+
+test('the privacy policy covers what Apple asks for', () => {
+  const html = read('privacy/index.html');
+  assert.match(text(html), /Effective \w+ \d{1,2}, \d{4}/);
+  assert.ok(attributes(html, 'href').includes('mailto:support@flamingent.com'));
+  const ids = attributes(html, 'id');
+  for (const id of ['games', 'purchases', 'children', 'deleting', 'bitgolf', 'device', 'icloud', 'email', 'website', 'changes', 'contact']) {
+    assert.ok(ids.includes(id), `no ${id} section`);
+  }
+});
+
+test('Azure shows our 404 page and blocks scripts and outside content', () => {
+  const config = JSON.parse(read('staticwebapp.config.json'));
+  assert.equal(config.responseOverrides['404'].rewrite, '/404.html');
+  assert.ok(existsSync(join(site, '404.html')));
+  const policy = config.globalHeaders['Content-Security-Policy'];
+  assert.match(policy, /default-src 'none'/);
+  assert.doesNotMatch(policy, /script-src|unsafe|https?:|\*/);
+});
+
+test('the home page is under 1 MB', () => {
+  const html = read('index.html');
+  const files = ['/index.html', '/css/site.css', '/fonts/figtree.woff2', ...attributes(html, 'src')];
+  const bytes = files.reduce((total, file) => total + statSync(join(site, file)).size, 0);
+  assert.ok(bytes < 1_000_000, `${bytes} bytes`);
+});
+
+test('BitGolf has an icon and three screenshots', () => {
+  const images = attributes(read('index.html'), 'src').filter((src) => src.startsWith('/images/bitgolf/'));
+  assert.equal(images.length, 4);
+});

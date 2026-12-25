@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "@azure/static-web-apps-cli", "start", "site"],
+      "port": 4280
+    }
+  ]
+}
