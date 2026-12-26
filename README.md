@@ -57,7 +57,7 @@ It needs a GitHub Actions secret named `AZURE_STATIC_WEB_APPS_API_TOKEN`, which 
 
 ## Keep it private
 
-The privacy policy says this site has no cookies, analytics or ads. The security headers block scripts and content from other sites. Before loosening them or adding a service, update the policy.
+Every page loads Google Analytics through Tag Manager container `GTM-5VBWR4TC`, started by `site/js/analytics.js`, which turns its cookies off in the EU, UK, Iceland, Liechtenstein, Norway and Switzerland. The security headers allow only our own scripts and Google's analytics addresses. The privacy policy describes this, so update it before loosening the headers, adding a service, or adding tags to the container.
 
 ## Credits
 

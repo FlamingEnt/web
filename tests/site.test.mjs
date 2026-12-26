@@ -11,6 +11,9 @@ const attributes = (html, name) =>
   [...html.matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map((match) => match[1]);
 const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
+const tagManager = 'https://www.googletagmanager.com/gtm.js?id=GTM-5VBWR4TC';
+const analytics = ['<script src="/js/analytics.js"></script>', `<script async src="${tagManager}"></script>`];
+
 // The file that Azure serves for a path such as /support
 function fileFor(path) {
   const direct = join(site, path);
@@ -44,13 +47,14 @@ for (const page of pages) {
     }
   });
 
-  test(`${page}: runs no scripts and loads nothing from other sites`, () => {
-    assert.doesNotMatch(html, /<script|<iframe|<style|\sstyle="|\son\w+="/i);
+  test(`${page}: runs only the analytics scripts and loads nothing else from other sites`, () => {
+    assert.deepEqual(html.match(/<script[\s\S]*?<\/script>/g), analytics);
+    assert.doesNotMatch(html, /<iframe|<style|\sstyle="|\son\w+="/i);
     const loaded = [...attributes(html, 'src'), ...attributes(html, 'srcset')];
     for (const [tag] of html.matchAll(/<link [^>]+>/g)) {
       if (!tag.includes('rel="canonical"')) loaded.push(...attributes(tag, 'href'));
     }
-    for (const url of loaded) assert.match(url, /^\/(?!\/)/, `${url} isn't on this site`);
+    for (const url of loaded.filter((url) => url !== tagManager)) assert.match(url, /^\/(?!\/)/, `${url} isn't on this site`);
   });
 
   test(`${page}: images have a size and alternative text`, () => {
@@ -93,29 +97,49 @@ test('the privacy policy covers what Apple asks for', () => {
   const html = read('privacy/index.html');
   assert.match(text(html), /Effective \w+ \d{1,2}, \d{4}/);
   assert.ok(attributes(html, 'href').includes('mailto:support@flamingent.com'));
+  assert.match(text(html), /This site has no ads\. It uses Google Analytics/);
   const ids = attributes(html, 'id');
   for (const id of ['games', 'purchases', 'children', 'deleting', 'bitgolf', 'device', 'icloud', 'bitbaseball', 'bitbaseball-device', 'bitbaseball-icloud', 'email', 'website', 'changes', 'contact']) {
     assert.ok(ids.includes(id), `no ${id} section`);
   }
 });
 
-test('Azure shows our 404 page and blocks scripts and outside content', () => {
+test('Azure shows our 404 page and allows outside content only from Google Analytics', () => {
   const config = JSON.parse(read('staticwebapp.config.json'));
   assert.equal(config.responseOverrides['404'].rewrite, '/404.html');
   assert.ok(existsSync(join(site, '404.html')));
   const policy = config.globalHeaders['Content-Security-Policy'];
   assert.match(policy, /default-src 'none'/);
-  assert.doesNotMatch(policy, /script-src|unsafe|https?:|\*/);
+  assert.match(policy, /script-src 'self' https:\/\/\*\.googletagmanager\.com;/);
+  assert.doesNotMatch(policy, /unsafe|http:/);
+  for (const [, host] of policy.matchAll(/https:\/\/([^\s;]+)/g)) {
+    assert.match(host, /^\*\.(googletagmanager|google-analytics|analytics\.google)\.com$/);
+  }
 });
 
-test('the home page is under 1 MB', () => {
+test('our own files for the home page are under 1 MB', () => {
   const html = read('index.html');
-  const files = ['/index.html', '/css/site.css', '/fonts/figtree.woff2', ...attributes(html, 'src')];
+  const files = ['/index.html', '/css/site.css', '/fonts/figtree.woff2', ...attributes(html, 'src').filter((url) => url !== tagManager)];
   const bytes = files.reduce((total, file) => total + statSync(join(site, file)).size, 0);
   assert.ok(bytes < 1_000_000, `${bytes} bytes`);
 });
 
 const games = { bitgolf: 'BitGolf', bitbaseball: 'BitBaseball' };
+
+test('Google Analytics gets no ad consent anywhere and no cookie consent in Europe', () => {
+  const calls = [];
+  const window = { dataLayer: { push: (args) => calls.push([...args]) } };
+  new Function('window', 'dataLayer', read('js/analytics.js'))(window, window.dataLayer);
+  const [everywhere, europe, start] = calls;
+  assert.deepEqual(everywhere, ['consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted',
+  }]);
+  assert.deepEqual(europe.slice(0, 2), ['consent', 'default']);
+  assert.equal(europe[2].analytics_storage, 'denied');
+  const eu = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'.split(' ');
+  for (const country of [...eu, 'IS', 'LI', 'NO', 'CH', 'GB']) assert.ok(europe[2].region.includes(country), country);
+  assert.equal(start[0], 'js');
+});
 
 test('the home page shows an icon and name for each game, linked to its page', () => {
   const html = read('index.html');
