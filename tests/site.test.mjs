@@ -21,7 +21,7 @@ function fileFor(path) {
 }
 
 test('the pages Apple and players need exist', () => {
-  for (const path of ['/', '/support', '/privacy', '/games/bitgolf', '/games/bitbaseball']) {
+  for (const path of ['/', '/support', '/privacy', '/games/bitgolf', '/games/bitbaseball', '/games/bitbowling']) {
     assert.ok(fileFor(path)?.endsWith('index.html'), `${path} is missing`);
   }
 });
@@ -90,7 +90,7 @@ test('support shows the address and links to it', () => {
   const html = read('support/index.html');
   assert.ok(attributes(html, 'href').includes('mailto:support@flamingent.com'));
   assert.ok(text(html).includes('support@flamingent.com'));
-  for (const id of ['purchases', 'bitgolf', 'bitbaseball']) assert.ok(attributes(html, 'id').includes(id), `no ${id} section`);
+  for (const id of ['purchases', 'bitgolf', 'bitbaseball', 'bitbowling']) assert.ok(attributes(html, 'id').includes(id), `no ${id} section`);
 });
 
 test('the privacy policy covers what Apple asks for', () => {
@@ -99,7 +99,7 @@ test('the privacy policy covers what Apple asks for', () => {
   assert.ok(attributes(html, 'href').includes('mailto:support@flamingent.com'));
   assert.match(text(html), /This site has no ads\. It uses Google Analytics/);
   const ids = attributes(html, 'id');
-  for (const id of ['games', 'purchases', 'children', 'deleting', 'bitgolf', 'device', 'icloud', 'bitbaseball', 'bitbaseball-device', 'bitbaseball-icloud', 'email', 'website', 'changes', 'contact']) {
+  for (const id of ['games', 'purchases', 'children', 'deleting', 'bitgolf', 'device', 'icloud', 'bitbaseball', 'bitbaseball-device', 'bitbaseball-icloud', 'bitbowling', 'bitbowling-device', 'bitbowling-icloud', 'email', 'website', 'changes', 'contact']) {
     assert.ok(ids.includes(id), `no ${id} section`);
   }
 });
@@ -124,7 +124,7 @@ test('our own files for the home page are under 1 MB', () => {
   assert.ok(bytes < 1_000_000, `${bytes} bytes`);
 });
 
-const games = { bitgolf: 'BitGolf', bitbaseball: 'BitBaseball' };
+const games = { bitgolf: 'BitGolf', bitbaseball: 'BitBaseball', bitbowling: 'BitBowling' };
 
 test('Google Analytics gets no ad consent anywhere and no cookie consent in Europe', () => {
   const calls = [];
