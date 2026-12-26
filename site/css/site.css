@@ -186,11 +186,12 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 2.5rem;
+  gap: 2rem;
 }
 
 .game-icons a {
-  width: 15rem;
+  width: calc(25% - 1.5rem);
+  max-width: 13rem;
   color: var(--heading);
   font-size: 1.375rem;
   font-weight: 700;
