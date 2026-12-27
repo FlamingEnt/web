@@ -125,8 +125,6 @@ test('our own files for the home page are under 1 MB', () => {
 });
 
 const games = { bitgolf: 'BitGolf', bitbaseball: 'BitBaseball', bitbowling: 'BitBowling', bittower: 'BitTower', bittown: 'BitTown', onehundredcookies: 'One Hundred Cookies' };
-// Too early in development to have any
-const withoutScreenshots = ['bittown'];
 
 test('Google Analytics gets no ad consent anywhere and no cookie consent in Europe', () => {
   const calls = [];
@@ -157,13 +155,9 @@ for (const [game, name] of Object.entries(games)) {
     assert.ok(menu.includes(`<a href="/games/${game}">${name}</a>`));
   });
 
-  test(`${name}: its page has iPhone and iPad screenshots, or says why not`, () => {
+  test(`${name}: its page has iPhone and iPad screenshots`, () => {
     const html = read(`games/${game}/index.html`);
     const images = attributes(html, 'src');
-    if (withoutScreenshots.includes(game)) {
-      assert.match(text(html), /no screenshots yet/);
-      return;
-    }
     for (const device of ['iphone', 'ipad']) {
       assert.equal(images.filter((src) => src.startsWith(`/images/${game}/${device}-`)).length, 3, device);
     }
@@ -175,7 +169,7 @@ for (const [game, name] of Object.entries(games)) {
     assert.ok(button, 'no button at the end');
     // Until the game is released, the button says so and links nowhere
     if (button[1] === 'a') assert.match(button[2], /href="https:\/\/apps\.apple\.com\/[^"]*id\d+"/);
-    else assert.match(text(button[0]), /Coming (soon|later)/);
+    else assert.match(text(button[0]), /Coming soon/);
   });
 }
 
