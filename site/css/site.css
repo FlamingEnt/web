@@ -186,14 +186,14 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .game-icons a {
-  width: calc(25% - 1.5rem);
+  width: calc(20% - 1.2rem);
   max-width: 13rem;
   color: var(--heading);
-  font-size: 1.375rem;
+  font-size: 1.125rem;
   font-weight: 700;
   text-align: center;
   text-decoration: none;
@@ -428,6 +428,7 @@ a.store-button:hover {
   .game-icons a {
     width: calc(50% - 0.625rem);
     max-width: 15rem;
+    font-size: 1.375rem;
   }
 
   .game-page {
