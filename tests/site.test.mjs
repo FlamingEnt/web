@@ -99,7 +99,7 @@ test('the privacy policy covers what Apple asks for', () => {
   assert.ok(attributes(html, 'href').includes('mailto:support@flamingent.com'));
   assert.match(text(html), /This site has no ads\. It uses Google Analytics/);
   const ids = attributes(html, 'id');
-  for (const id of ['games', 'purchases', 'children', 'deleting', 'bitgolf', 'device', 'icloud', 'bitbaseball', 'bitbaseball-device', 'bitbaseball-icloud', 'bitbowling', 'bitbowling-device', 'bitbowling-icloud', 'bittower', 'bittower-device', 'bittower-game-center', 'bittown', 'onehundredcookies', 'onehundredcookies-device', 'email', 'website', 'changes', 'contact']) {
+  for (const id of ['games', 'purchases', 'children', 'deleting', 'bitgolf', 'device', 'icloud', 'bitbaseball', 'bitbaseball-device', 'bitbaseball-icloud', 'bitbowling', 'bitbowling-device', 'bitbowling-icloud', 'bittower', 'bittower-device', 'bittower-game-center', 'bittown', 'bittown-device', 'onehundredcookies', 'onehundredcookies-device', 'email', 'website', 'changes', 'contact']) {
     assert.ok(ids.includes(id), `no ${id} section`);
   }
 });
