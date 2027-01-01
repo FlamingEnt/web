@@ -165,10 +165,17 @@ for (const [game, name] of Object.entries(games)) {
 
   test(`${name}: its page ends with an App Store button`, () => {
     const main = read(`games/${game}/index.html`).match(/<main[\s\S]*?<\/main>/)[0];
-    const button = main.match(/<p class="store">\s*<(a|span) class="store-button"([^>]*)>[\s\S]*?<\/\1>\s*<\/p>\s*<\/main>$/);
+    const button = main.match(/<p class="store">\s*<(a|span) class="store-(?:badge|button)"([^>]*)>[\s\S]*?<\/\1>\s*<\/p>\s*<\/main>$/);
     assert.ok(button, 'no button at the end');
     // Until the game is released, the button says so and links nowhere
-    if (button[1] === 'a') assert.match(button[2], /href="https:\/\/apps\.apple\.com\/[^"]*id\d+"/);
+    if (button[1] === 'a') {
+      assert.ok(button[0].includes(`<img src="/images/app-store-badge.svg" width="180" height="60" alt="Download ${name} on the App Store">`), 'no App Store badge');
+      const link = button[2].match(/href="(https:\/\/apps\.apple\.com\/app\/[^"]*id\d+)"/);
+      assert.ok(link, 'no App Store link');
+      assert.equal(attributes(main, 'href').filter((href) => href === link[1]).length, 2, 'the line at the top has the same link');
+      assert.doesNotMatch(read(`games/${game}/index.html`), /in development|coming soon/i);
+      assert.ok(!read('support/index.html').includes(`${name} is still in development`));
+    }
     else assert.match(text(button[0]), /Coming soon/);
   });
 }

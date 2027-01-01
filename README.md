@@ -43,11 +43,10 @@ Every page has its own copy of the header and footer. Change them on every page,
 
 ## When a game is on the App Store
 
-On its page in `site/games/`, change the button's `<span>` to a link:
-
-```html
-<a class="store-button" href="https://apps.apple.com/app/id0000000000">View on the App Store</a>
-```
+1. On its page in `site/games/`, copy the "Free on the App Store" line and the badge from `site/games/bitgolf/`, with the new game's name and link. Leave the country out of the link, so that Apple opens each visitor's own store.
+2. Remove "in development" from that page, including its `description`, and from the game's section in `site/support/index.html`.
+3. Leave Apple's badge as it is. Its [guidelines](https://developer.apple.com/app-store/marketing/guidelines/) don't allow changing it.
+4. Recheck its support and privacy sections against the released version.
 
 ## Publish
 

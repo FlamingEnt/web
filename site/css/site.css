@@ -271,16 +271,11 @@ h3 {
   font-weight: 700;
 }
 
-/* The button is filled once it links to the App Store */
-a.store-button {
-  background: var(--heading);
-  color: #fff;
-  text-decoration: none;
-}
-
-a.store-button:hover {
-  background: var(--link);
-  border-color: var(--link);
+/* Apple's own artwork: don't recolor it, and keep 1rem clear around it */
+.store-badge,
+.store-badge img {
+  display: inline-block;
+  vertical-align: top;
 }
 
 .contacts {
@@ -383,6 +378,14 @@ a.store-button:hover {
   gap: 0.5rem 1.75rem;
   padding: 5rem var(--gutter) 2.5rem;
   font-size: 0.9375rem;
+}
+
+.trademarks {
+  flex-basis: 100%;
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .visually-hidden {
